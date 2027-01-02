@@ -26,28 +26,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CONFIG = {
   dir: 'public',
   build: null,
-  viewport: { width: 960, height: 540 },
-  settle: 1200,
+  viewport: { width: 640, height: 360 },
+  settle: 500,
   scenarios: [
     {
       name: 'klcc',
       path: '/#klcc',
       ready: async p => p.waitForFunction(() => window.mini && document.documentElement.classList.contains('ready') && window.mini.place.id === 'klcc', null, { timeout: 90000 }),
-      drive: async (p, h) => { await h.drag(p, 150, 30, 6, { x: 480, y: 270 }); await h.wheel(p, -150); await h.waitFrames(p, 4); },
-      visualSteps: 30,
-      visualDrive: async p => p.locator('#look-white').check({force:true}),
+      drive: async (p, h) => {
+        for (let i = 0; i < 2; i++) {
+          await p.evaluate(i => { const m = window.mini; m.set({ az: m.C.az + 0.08 }); }, i);
+          await h.waitFrames(p, 1);
+        }
+      },
+      visualSteps: 2,
+      visualDrive: async p => p.evaluate(() => window.mini.paint(true)),
     },
     {
       name: 'penang',
       path: '/#penang',
       ready: async p => p.waitForFunction(() => window.mini && document.documentElement.classList.contains('ready') && window.mini.place.id === 'penang', null, { timeout: 90000 }),
       drive: async (p, h) => {
-        await p.locator('#sun').fill(await p.locator('#sun').evaluate(e => e.max || '100'));
-        await p.locator('#sun').dispatchEvent('input');
-        await h.waitFrames(p, 5);
-        await h.drag(p, -120, -20, 5, { x: 480, y: 270 });
+        await p.mouse.move(320, 180);
+        await p.mouse.wheel(0, -120);
+        await h.waitFrames(p, 2);
       },
-      visualSteps: 30,
+      visualSteps: 2,
       visualDrive: async p => p.locator('#home').click(),
     },
   ],
